@@ -4,6 +4,15 @@ All notable changes to Drupal News Aggregator will be documented here.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.0.16] - 2026-12-16
+
+Dependency updates and Python 3.11 floor
+
+- Upgrade openai 3.71, anthropic 2.21, google-genai 3.10, dashscope 2.1, sqlite-utils 4.4, markdown 3.11, loguru 0.8, watchdog 7.1, plus the remaining runtime and dev pins
+- Skip the Anthropic temperature parameter when the installed SDK no longer accepts it (anthropic 2.x removed it)
+- Raise requires-python from 3.10 to 3.11 to match the new dependency floors; align classifiers, CI matrices and docs
+
+
 ## [0.0.15] - 2026-07-16
 
 Cache stale-items fix
