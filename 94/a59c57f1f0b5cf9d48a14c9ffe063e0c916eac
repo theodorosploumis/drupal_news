@@ -1,0 +1,28 @@
+.github/workflows/publish.yml
+  h_18931ba0e9066f 28
+.github/workflows/test-build.yml
+  h_18931ba0e9066f 13
+AGENTS.md
+  h_18931ba0e9066f 598-613,615
+docs/PACKAGING.md
+  h_18931ba0e9066f 7
+pyproject.toml
+  h_18931ba0e9066f 10,32-33,41-56,58,62-67,69-72,75-81,111,121
+requirements.txt
+  h_18931ba0e9066f 1-17,19,22-25
+src/utils/providers/anthropic_client.py
+  h_18931ba0e9066f 2,7-14,63-67,70-76
+src/utils/providers/unified_client.py
+  h_18931ba0e9066f 16,44-51,216-217
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "94a59c57f1f0b5cf9d48a14c9ffe063e0c916eac",
+  "prompts": {},
+  "humans": {
+    "h_18931ba0e9066f": {
+      "author": "Theodoros Ploumis <me@theodorosploumis.com>"
+    }
+  }
+}
