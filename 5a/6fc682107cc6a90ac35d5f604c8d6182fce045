@@ -1,0 +1,16 @@
+RELEASES.md
+  h_18931ba0e9066f 7-15
+VERSION
+  h_18931ba0e9066f 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5a6fc682107cc6a90ac35d5f604c8d6182fce045",
+  "prompts": {},
+  "humans": {
+    "h_18931ba0e9066f": {
+      "author": "Theodoros Ploumis <me@theodorosploumis.com>"
+    }
+  }
+}
