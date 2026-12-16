@@ -13,6 +13,7 @@ This client can handle all major AI providers through a unified interface:
 
 import os
 import re
+import inspect
 import httpx
 from typing import Dict, Any, Optional
 import importlib
@@ -39,6 +40,14 @@ def _is_reasoning_model(model: str) -> bool:
         if re.search(pattern, model_lower):
             return True
     return False
+
+
+def _sdk_accepts(method, param: str) -> bool:
+    """Check if an SDK method still accepts the given keyword parameter."""
+    try:
+        return param in inspect.signature(method).parameters
+    except (TypeError, ValueError):
+        return True
 
 def generate_summary(
     prompt: str,
@@ -204,8 +213,8 @@ def _generate_anthropic_summary(prompt: str, model: str, temperature: float, api
             ]
         }
 
-        # Reasoning models don't accept temperature
-        if not _is_reasoning_model(model):
+        # Reasoning models don't accept temperature; anthropic>=2 removed the parameter
+        if not _is_reasoning_model(model) and _sdk_accepts(client.messages.create, "temperature"):
             msg_params["temperature"] = temperature
 
         response = client.messages.create(**msg_params)

@@ -1,6 +1,15 @@
 """Anthropic Claude client for Drupal Aggregator."""
+import inspect
 import os
 from typing import Optional, Dict, Any
+
+
+def _sdk_accepts(method, param: str) -> bool:
+    """Check if an SDK method still accepts the given keyword parameter."""
+    try:
+        return param in inspect.signature(method).parameters
+    except (TypeError, ValueError):
+        return True
 
 
 def generate_summary(
@@ -51,15 +60,20 @@ def generate_summary(
     client = anthropic.Anthropic(**client_kwargs)
 
     try:
-        response = client.messages.create(
-            model=model,
-            max_tokens=kwargs.get("max_tokens", 4000),
-            temperature=temperature,
-            system="You are a technical writer specializing in Drupal documentation.",
-            messages=[
+        msg_params = {
+            "model": model,
+            "max_tokens": kwargs.get("max_tokens", 4000),
+            "system": "You are a technical writer specializing in Drupal documentation.",
+            "messages": [
                 {"role": "user", "content": prompt}
             ]
-        )
+        }
+
+        # anthropic>=2 removed the temperature parameter from the Messages API
+        if _sdk_accepts(client.messages.create, "temperature"):
+            msg_params["temperature"] = temperature
+
+        response = client.messages.create(**msg_params)
 
         input_tokens = getattr(response.usage, "input_tokens", 0)
         output_tokens = getattr(response.usage, "output_tokens", 0)

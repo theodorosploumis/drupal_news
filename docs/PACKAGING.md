@@ -4,7 +4,7 @@ This guide explains how to build and publish the Drupal News package to PyPI.
 
 ## Prerequisites
 
-1. **Python 3.10+** installed
+1. **Python 3.11+** installed
 2. **PyPI account** at https://pypi.org
 3. **TestPyPI account** at https://test.pypi.org (for testing)
 4. **API tokens** for both PyPI and TestPyPI

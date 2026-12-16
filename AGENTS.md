@@ -595,24 +595,24 @@ python3 src/viewer.py
 ### Core Dependencies
 
 ```
-python-dotenv>=1.0
-httpx>=0.27
-feedparser>=6.0
-lxml>=5.3
-readability-lxml>=0.8
-beautifulsoup4>=4.12
-python-dateutil>=2.9
-pytz>=2024.1
-apscheduler>=3.10
-jsonschema>=4.23
-sqlite-utils>=3.36
-loguru>=0.7
-pyyaml>=6.0
-flask>=3.0
-markdown>=3.5
-weasyprint>=66.0
+python-dotenv>=1.2
+httpx>=0.29
+feedparser>=6.0.14
+lxml>=6.2
+readability-lxml>=0.9
+beautifulsoup4>=4.15
+python-dateutil>=4.0
+pytz>=2026.6
+apscheduler>=3.11
+jsonschema>=4.26
+sqlite-utils>=4.4
+loguru>=0.8
+pyyaml>=6.0.5
+flask>=3.1
+markdown>=3.11
+reportlab>=5.1
 libsass>=0.23
-watchdog>=4.0
+watchdog>=7.1
 
 Also, use venv for sandboxing.
 ```
