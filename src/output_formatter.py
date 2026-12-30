@@ -134,6 +134,113 @@ def items_to_text(items: List[Dict[str, Any]], max_items: int = 200) -> str:
     return "\n".join(lines)
 
 
+# ReportLab's base-14 fonts are WinAnsi-encoded and not embedded, so they cannot
+# encode anything outside Windows-1252: Greek, Cyrillic, CJK and typographic
+# marks come out as wrong glyphs. Embed a Unicode TrueType family when present.
+_UNICODE_FONT_SETS = (
+    {
+        "dirs": (
+            "/usr/share/fonts/truetype/dejavu",
+            "/usr/share/fonts/dejavu",
+            "/usr/share/fonts/TTF",
+        ),
+        "files": {
+            "regular": "DejaVuSans.ttf",
+            "bold": "DejaVuSans-Bold.ttf",
+            "italic": "DejaVuSans-Oblique.ttf",
+            "boldItalic": "DejaVuSans-BoldOblique.ttf",
+            "mono": "DejaVuSansMono.ttf",
+        },
+    },
+    {
+        "dirs": ("/usr/share/fonts/truetype/liberation",),
+        "files": {
+            "regular": "LiberationSans-Regular.ttf",
+            "bold": "LiberationSans-Bold.ttf",
+            "italic": "LiberationSans-Italic.ttf",
+            "boldItalic": "LiberationSans-BoldItalic.ttf",
+            "mono": "LiberationMono-Regular.ttf",
+        },
+    },
+    {
+        "dirs": ("/System/Library/Fonts/Supplemental", "C:\\Windows\\Fonts"),
+        "files": {
+            "regular": "Arial.ttf",
+            "bold": "Arial Bold.ttf",
+            "italic": "Arial Italic.ttf",
+            "boldItalic": "Arial Bold Italic.ttf",
+            "mono": "Courier New.ttf",
+        },
+    },
+)
+
+_BASE14_FONTS = {
+    "regular": "Helvetica",
+    "bold": "Helvetica-Bold",
+    "italic": "Helvetica-Oblique",
+    "boldItalic": "Helvetica-BoldOblique",
+    "mono": "Courier",
+}
+
+_resolved_fonts: Optional[Dict[str, str]] = None
+
+
+def resolve_pdf_fonts() -> Dict[str, str]:
+    """Register an embedded Unicode font family, falling back to base-14.
+
+    Returns a dict with the keys regular, bold, italic, boldItalic and mono.
+    """
+    global _resolved_fonts
+    if _resolved_fonts is not None:
+        return _resolved_fonts
+
+    try:
+        from reportlab.pdfbase import pdfmetrics
+        from reportlab.pdfbase.ttfonts import TTFont
+    except ImportError:
+        _resolved_fonts = dict(_BASE14_FONTS)
+        return _resolved_fonts
+
+    for font_set in _UNICODE_FONT_SETS:
+        paths: Dict[str, str] = {}
+        for role, filename in font_set["files"].items():
+            for directory in font_set["dirs"]:
+                candidate = Path(directory) / filename
+                if candidate.is_file():
+                    paths[role] = str(candidate)
+                    break
+
+        if "regular" not in paths:
+            continue
+
+        names: Dict[str, str] = {}
+        try:
+            for role, path in paths.items():
+                name = f"DrupalNews{role.capitalize()}"
+                pdfmetrics.registerFont(TTFont(name, path))
+                names[role] = name
+        except Exception as e:
+            print(f"PDF font registration failed ({e}), using base-14 fonts")
+            _resolved_fonts = dict(_BASE14_FONTS)
+            return _resolved_fonts
+
+        regular = names["regular"]
+        # Maps <b> and <i> inside Paragraph markup onto the embedded faces.
+        pdfmetrics.registerFontFamily(
+            regular,
+            normal=regular,
+            bold=names.get("bold", regular),
+            italic=names.get("italic", regular),
+            boldItalic=names.get("boldItalic", regular),
+        )
+        _resolved_fonts = {role: names.get(role, regular) for role in _BASE14_FONTS}
+        return _resolved_fonts
+
+    print("Warning: no Unicode TrueType font found, PDF text outside Latin-1 will be garbled")
+    _resolved_fonts = dict(_BASE14_FONTS)
+    return _resolved_fonts
+
+
 def markdown_to_pdf(
     markdown_path: Path,
     pdf_path: Path,
@@ -163,6 +270,7 @@ def markdown_to_pdf(
         return False, message
 
     try:
+        fonts = resolve_pdf_fonts()
         md_content = markdown_path.read_text(encoding="utf-8")
         md = markdown.Markdown(
             extensions=["extra", "codehilite", "tables", "toc", "fenced_code"]
@@ -175,7 +283,7 @@ def markdown_to_pdf(
             "title": ParagraphStyle(
                 "DrupalTitle",
                 parent=stylesheet["Title"],
-                fontName="Helvetica-Bold",
+                fontName=fonts["bold"],
                 fontSize=22,
                 leading=26,
                 textColor=colors.HexColor("#0678BE"),
@@ -185,7 +293,7 @@ def markdown_to_pdf(
             "h1": ParagraphStyle(
                 "DrupalH1",
                 parent=stylesheet["Heading1"],
-                fontName="Helvetica-Bold",
+                fontName=fonts["bold"],
                 fontSize=20,
                 leading=24,
                 textColor=colors.HexColor("#0678BE"),
@@ -195,7 +303,7 @@ def markdown_to_pdf(
             "h2": ParagraphStyle(
                 "DrupalH2",
                 parent=stylesheet["Heading2"],
-                fontName="Helvetica-Bold",
+                fontName=fonts["bold"],
                 fontSize=16,
                 leading=20,
                 textColor=colors.HexColor("#0678BE"),
@@ -205,7 +313,7 @@ def markdown_to_pdf(
             "h3": ParagraphStyle(
                 "DrupalH3",
                 parent=stylesheet["Heading3"],
-                fontName="Helvetica-Bold",
+                fontName=fonts["bold"],
                 fontSize=13,
                 leading=16,
                 textColor=colors.HexColor("#333333"),
@@ -215,7 +323,7 @@ def markdown_to_pdf(
             "body": ParagraphStyle(
                 "DrupalBody",
                 parent=stylesheet["BodyText"],
-                fontName="Helvetica",
+                fontName=fonts["regular"],
                 fontSize=10.5,
                 leading=14,
                 textColor=colors.HexColor("#333333"),
@@ -224,7 +332,7 @@ def markdown_to_pdf(
             "bullet": ParagraphStyle(
                 "DrupalBullet",
                 parent=stylesheet["BodyText"],
-                fontName="Helvetica",
+                fontName=fonts["regular"],
                 fontSize=10.5,
                 leading=14,
                 leftIndent=14,
@@ -234,7 +342,7 @@ def markdown_to_pdf(
             "code": ParagraphStyle(
                 "DrupalCode",
                 parent=stylesheet["Code"],
-                fontName="Courier",
+                fontName=fonts["mono"],
                 fontSize=9,
                 leading=11,
                 backColor=colors.HexColor("#F4F4F4"),
@@ -245,7 +353,7 @@ def markdown_to_pdf(
             "quote": ParagraphStyle(
                 "DrupalQuote",
                 parent=stylesheet["BodyText"],
-                fontName="Helvetica-Oblique",
+                fontName=fonts["italic"],
                 fontSize=10,
                 leading=13,
                 leftIndent=16,
@@ -271,7 +379,7 @@ def markdown_to_pdf(
                 elif name in {"em", "i"}:
                     chunks.append(f"<i>{inner}</i>")
                 elif name == "code":
-                    chunks.append(f"<font name='Courier'>{inner}</font>")
+                    chunks.append(f"<font name='{fonts['mono']}'>{inner}</font>")
                 elif name == "a":
                     href = escape(child.get("href", ""), quote=True)
                     chunks.append(f"<a href='{href}' color='#0678BE'>{inner}</a>")
@@ -316,7 +424,7 @@ def markdown_to_pdf(
             header_style = ParagraphStyle(
                 "DrupalTableHeader",
                 parent=styles["body"],
-                fontName="Helvetica-Bold",
+                fontName=fonts["bold"],
                 textColor=colors.white,
             )
             table_data = []
@@ -387,7 +495,7 @@ def markdown_to_pdf(
                 story.append(Spacer(1, 6))
 
         def add_page_number(canvas, doc):
-            canvas.setFont("Helvetica", 9)
+            canvas.setFont(fonts["regular"], 9)
             canvas.setFillColor(colors.HexColor("#666666"))
             canvas.drawCentredString(A4[0] / 2, 1.2 * cm, f"Page {doc.page}")
 
