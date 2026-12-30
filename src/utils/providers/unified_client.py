@@ -142,7 +142,6 @@ def _generate_openai_summary(prompt: str, model: str, temperature: float, api_ur
     try:
         # Build messages
         messages = [
-            {"role": "system", "content": "You are a technical writer specializing in Drupal documentation."},
             {"role": "user", "content": prompt}
         ]
 
@@ -207,7 +206,6 @@ def _generate_anthropic_summary(prompt: str, model: str, temperature: float, api
         msg_params = {
             "model": model,
             "max_tokens": kwargs.get("max_tokens", 4000),
-            "system": "You are a technical writer specializing in Drupal documentation.",
             "messages": [
                 {"role": "user", "content": prompt}
             ]
@@ -262,8 +260,6 @@ def _generate_gemini_summary(prompt: str, model: str, temperature: float, api_ur
 
         from google.genai import types
 
-        system_prompt = "You are a technical writer specializing in Drupal documentation."
-
         # Reasoning models don't accept temperature
         config_params = {
             "max_output_tokens": kwargs.get("max_tokens", 4000),
@@ -275,7 +271,6 @@ def _generate_gemini_summary(prompt: str, model: str, temperature: float, api_ur
             model=model,
             contents=prompt,
             config=types.GenerateContentConfig(
-                system_instruction=system_prompt,
                 **config_params
             )
         )
@@ -319,10 +314,7 @@ def _generate_gemini_summary_legacy(genai, prompt: str, model: str, temperature:
         }
     )
 
-    system_prompt = "You are a technical writer specializing in Drupal documentation."
-    full_prompt = f"{system_prompt}\n\n{prompt}"
-
-    response = model_obj.generate_content(full_prompt)
+    response = model_obj.generate_content(prompt)
 
     # Try to get actual usage
     usage = getattr(response, "usage_metadata", None)
@@ -362,12 +354,9 @@ def _generate_qwen_summary(prompt: str, model: str, temperature: float, api_url:
         print(f"Warning: Qwen/DashScope SDK has limited support for custom API URLs")
 
     try:
-        system_prompt = "You are a technical writer specializing in Drupal documentation."
-
         response = Generation.call(
             model=model,
             messages=[
-                {"role": "system", "content": system_prompt},
                 {"role": "user", "content": prompt}
             ],
             temperature=temperature,
@@ -420,10 +409,6 @@ def _generate_http_summary(prompt: str, model: str, provider: str, temperature: 
     payload = {
         "model": model,
         "messages": [
-            {
-                "role": "system",
-                "content": "You are a technical writer specializing in Drupal documentation."
-            },
             {
                 "role": "user",
                 "content": prompt
@@ -495,7 +480,6 @@ def _generate_xai_summary(prompt: str, model: str, temperature: float, api_url: 
     payload = {
         "model": model,
         "messages": [
-            {"role": "system", "content": "You are a technical writer specializing in Drupal documentation."},
             {"role": "user", "content": prompt}
         ],
         "max_tokens": kwargs.get("max_tokens", 4000)
@@ -559,7 +543,6 @@ def _generate_deepseek_summary(prompt: str, model: str, temperature: float, api_
     payload = {
         "model": model,
         "messages": [
-            {"role": "system", "content": "You are a technical writer specializing in Drupal documentation."},
             {"role": "user", "content": prompt}
         ],
         "max_tokens": kwargs.get("max_tokens", 4000)
@@ -632,10 +615,6 @@ def _generate_generic_summary(prompt: str, model: str, temperature: float, api_u
     payload = {
         "model": model,
         "messages": [
-            {
-                "role": "system",
-                "content": "You are a technical writer specializing in Drupal documentation."
-            },
             {
                 "role": "user",
                 "content": prompt

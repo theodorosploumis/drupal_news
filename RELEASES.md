@@ -4,6 +4,14 @@ All notable changes to Drupal News Aggregator will be documented here.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.0.17] - 2026-12-30
+
+Hardcoded provider system prompt removed
+
+- Drop the inlined "technical writer specializing in Drupal documentation" system message from all 11 provider clients, so requests carry only the user prompt rendered from the config.yml prompt template
+- Covers the unified client paths (OpenAI, Anthropic, Gemini current and legacy SDK, Qwen, HTTP, Grok, DeepSeek, generic) and the per-provider fallback clients, including the Ollama /api/generate and Gemini prompt concatenations
+- Makes config.yml the single source of summarizer instructions, required because the tool is now used for tasks unrelated to Drupal documentation
+
 ## [0.0.16] - 2026-12-16
 
 Dependency updates and Python 3.11 floor

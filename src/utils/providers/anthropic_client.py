@@ -63,7 +63,6 @@ def generate_summary(
         msg_params = {
             "model": model,
             "max_tokens": kwargs.get("max_tokens", 4000),
-            "system": "You are a technical writer specializing in Drupal documentation.",
             "messages": [
                 {"role": "user", "content": prompt}
             ]
