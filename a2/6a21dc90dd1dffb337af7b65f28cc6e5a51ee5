@@ -1,0 +1,22 @@
+RELEASES.md
+  s_f315caf3cf39df::t_09b3fb96e1d42b 7-8,10-13,16
+  s_f315caf3cf39df::t_0dfbd50ea9645a 9,14-15
+VERSION
+  s_f315caf3cf39df::t_e1a548a07c54d3 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a26a21dc90dd1dffb337af7b65f28cc6e5a51ee5",
+  "prompts": {},
+  "sessions": {
+    "s_f315caf3cf39df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "705e12ac-3dcb-4e00-ab02-4ec5c0f28fb4",
+        "model": "auto"
+      },
+      "human_author": "Theodoros Ploumis <me@theodorosploumis.com>"
+    }
+  }
+}
