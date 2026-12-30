@@ -1,0 +1,23 @@
+src/utils/providers/unified_client.py
+  s_f315caf3cf39df::t_e42eb4a08bc2a9 317
+src/utils/providers/ollama_client.py
+  s_f315caf3cf39df::t_36125f11eb5ceb 42
+src/utils/providers/gemini_client.py
+  s_f315caf3cf39df::t_4e986587885e58 63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dae70f3ac9af5dc722596f6c1bea7056a8d12a33",
+  "prompts": {},
+  "sessions": {
+    "s_f315caf3cf39df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "705e12ac-3dcb-4e00-ab02-4ec5c0f28fb4",
+        "model": "auto"
+      },
+      "human_author": "Theodoros Ploumis <me@theodorosploumis.com>"
+    }
+  }
+}
