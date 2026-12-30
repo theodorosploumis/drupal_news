@@ -4,6 +4,16 @@ All notable changes to Drupal News Aggregator will be documented here.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.0.18] - 2026-12-30
+
+Unicode fonts for PDF output
+
+- Render summary.pdf with an embedded Unicode TrueType family (DejaVu Sans, Noto Sans, Liberation Sans, Roboto, FreeSans, Ubuntu, Open Sans, Arial, Segoe UI, Tahoma) auto-detected from the system, so Greek, Cyrillic and other non-Latin text is no longer replaced by missing-glyph boxes
+- Allow pinning fonts through core.pdf.fonts / core.pdf.font_dir in config.yml or DRUPAL_NEWS_PDF_FONT_DIR; without any Unicode font the PDF falls back to Helvetica with a warning
+- Keep fenced code blocks in the PDF when codehilite (Pygments) wraps them in a div
+- Ignore the .claude/ directory
+
+
 ## [0.0.17] - 2026-12-30
 
 Hardcoded provider system prompt removed
