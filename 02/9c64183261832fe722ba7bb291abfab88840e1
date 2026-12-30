@@ -1,0 +1,49 @@
+src/index.py
+  s_0fece42e88603f::t_4e771f4ba6b694 373-375
+docs/USAGE.md
+  s_0fece42e88603f::t_ce7eea8faaf730 123-150
+.gitignore
+  s_0fece42e88603f::t_d3c5cae7e5cacc 31
+config.example.yml
+  s_0fece42e88603f::t_ce79b5c6d92e85 28-41
+src/utils/pdf_fonts.py
+  s_0fece42e88603f::t_6878b4747a3839 395-397,399,429-430,443,449,461-469
+  s_0fece42e88603f::t_180aa5d79ec480 245,247-251,375
+  s_0fece42e88603f::t_45a38a06bf7020 404
+  s_0fece42e88603f::t_2fdd6f66e7b83d 293,411
+  s_0fece42e88603f::t_7a3e5688cb269e 1-211,213-244,246,252-292,294-330,334-349,351-374,376-392,401-403,405-410,412-428,431-442,444-445,447-448,450-460
+  s_0fece42e88603f::t_7afebb87aff3a7 212,331-333,350,393-394,398,400,446
+src/output_formatter.py
+  s_0fece42e88603f::t_bf8a46075da810 14,143,145-149,172-173,186,196,206,216,226,235,245,256,282,327,405,450,462
+  s_0fece42e88603f::t_e49e8a9bbdb221 368,370,386-389,401-402
+  s_f315caf3cf39df::t_2bae2a92ca140b 403
+src/tests/test_pdf_fonts.py
+  s_0fece42e88603f::t_05c26013dce78d 1,3-141
+  s_0fece42e88603f::t_2fdd6f66e7b83d 2
+AGENTS.md
+  s_0fece42e88603f::t_414e9883703560 178-186
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "029c64183261832fe722ba7bb291abfab88840e1",
+  "prompts": {},
+  "sessions": {
+    "s_0fece42e88603f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c8a5-1ba4-74a1-8bda-b5b5a9dedf95",
+        "model": "glm-5.4"
+      },
+      "human_author": "Theodoros Ploumis <me@theodorosploumis.com>"
+    },
+    "s_f315caf3cf39df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "705e12ac-3dcb-4e00-ab02-4ec5c0f28fb4",
+        "model": "auto"
+      },
+      "human_author": "Theodoros Ploumis <me@theodorosploumis.com>"
+    }
+  }
+}
