@@ -370,7 +370,9 @@ def main():
 
         # Generate PDF
         logger.info("pdf", "Generating PDF...")
-        pdf_path, pdf_error = generate_summary_pdf(run_dir, period_label=period_label)
+        pdf_path, pdf_error = generate_summary_pdf(
+            run_dir, period_label=period_label, font_config=config.get("pdf")
+        )
         if pdf_path:
             logger.info("pdf", f"PDF generated: {pdf_path.name}")
         else:

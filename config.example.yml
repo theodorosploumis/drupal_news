@@ -25,6 +25,20 @@ core:
   markdown:
     table_max_rows: 200                 # Max rows in markdown tables
 
+  # PDF output settings (summary.pdf)
+  # Text is rendered with a Unicode TrueType font so Greek/Cyrillic render
+  # correctly. System font dirs are searched automatically (DejaVu Sans,
+  # Noto Sans, Liberation Sans, Arial, ...); DRUPAL_NEWS_PDF_FONT_DIR adds one.
+  pdf:
+    font_dir: ""                        # Extra directory to search for .ttf files
+    fonts:                              # Explicit files per face (override auto-detect)
+      regular: ""                       # Required, e.g. /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+      bold: ""                          # e.g. .../DejaVuSans-Bold.ttf
+      italic: ""                        # e.g. .../DejaVuSans-Oblique.ttf
+      bold_italic: ""                   # e.g. .../DejaVuSans-BoldOblique.ttf
+      mono: ""                          # e.g. .../DejaVuSansMono.ttf
+      mono_bold: ""                     # e.g. .../DejaVuSansMono-Bold.ttf
+
 # SMTP Configuration
 # ------------------
 # Email server settings for sending newsletters

@@ -11,6 +11,7 @@ import markdown
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 from drupal_news.utils.consolidated_utils import get_period_label, safe_write_text
+from drupal_news.utils.pdf_fonts import register_pdf_fonts
 
 
 def generate_parsed_md(
@@ -139,8 +140,13 @@ def markdown_to_pdf(
     pdf_path: Path,
     title: Optional[str] = None,
     css_style: Optional[str] = None,
+    font_config: Optional[Dict[str, Any]] = None,
 ) -> Tuple[bool, Optional[str]]:
-    """Convert markdown file to PDF using ReportLab."""
+    """Convert markdown file to PDF using ReportLab.
+
+    Text is rendered with a registered Unicode TrueType family so Greek and
+    other non-Latin scripts are preserved; see ``utils.pdf_fonts``.
+    """
     _ = css_style
 
     try:
@@ -163,6 +169,8 @@ def markdown_to_pdf(
         return False, message
 
     try:
+        fonts = register_pdf_fonts(font_config)
+
         md_content = markdown_path.read_text(encoding="utf-8")
         md = markdown.Markdown(
             extensions=["extra", "codehilite", "tables", "toc", "fenced_code"]
@@ -175,7 +183,7 @@ def markdown_to_pdf(
             "title": ParagraphStyle(
                 "DrupalTitle",
                 parent=stylesheet["Title"],
-                fontName="Helvetica-Bold",
+                fontName=fonts["bold"],
                 fontSize=22,
                 leading=26,
                 textColor=colors.HexColor("#0678BE"),
@@ -185,7 +193,7 @@ def markdown_to_pdf(
             "h1": ParagraphStyle(
                 "DrupalH1",
                 parent=stylesheet["Heading1"],
-                fontName="Helvetica-Bold",
+                fontName=fonts["bold"],
                 fontSize=20,
                 leading=24,
                 textColor=colors.HexColor("#0678BE"),
@@ -195,7 +203,7 @@ def markdown_to_pdf(
             "h2": ParagraphStyle(
                 "DrupalH2",
                 parent=stylesheet["Heading2"],
-                fontName="Helvetica-Bold",
+                fontName=fonts["bold"],
                 fontSize=16,
                 leading=20,
                 textColor=colors.HexColor("#0678BE"),
@@ -205,7 +213,7 @@ def markdown_to_pdf(
             "h3": ParagraphStyle(
                 "DrupalH3",
                 parent=stylesheet["Heading3"],
-                fontName="Helvetica-Bold",
+                fontName=fonts["bold"],
                 fontSize=13,
                 leading=16,
                 textColor=colors.HexColor("#333333"),
@@ -215,7 +223,7 @@ def markdown_to_pdf(
             "body": ParagraphStyle(
                 "DrupalBody",
                 parent=stylesheet["BodyText"],
-                fontName="Helvetica",
+                fontName=fonts["regular"],
                 fontSize=10.5,
                 leading=14,
                 textColor=colors.HexColor("#333333"),
@@ -224,7 +232,7 @@ def markdown_to_pdf(
             "bullet": ParagraphStyle(
                 "DrupalBullet",
                 parent=stylesheet["BodyText"],
-                fontName="Helvetica",
+                fontName=fonts["regular"],
                 fontSize=10.5,
                 leading=14,
                 leftIndent=14,
@@ -234,7 +242,7 @@ def markdown_to_pdf(
             "code": ParagraphStyle(
                 "DrupalCode",
                 parent=stylesheet["Code"],
-                fontName="Courier",
+                fontName=fonts["mono"],
                 fontSize=9,
                 leading=11,
                 backColor=colors.HexColor("#F4F4F4"),
@@ -245,7 +253,7 @@ def markdown_to_pdf(
             "quote": ParagraphStyle(
                 "DrupalQuote",
                 parent=stylesheet["BodyText"],
-                fontName="Helvetica-Oblique",
+                fontName=fonts["italic"],
                 fontSize=10,
                 leading=13,
                 leftIndent=16,
@@ -271,7 +279,7 @@ def markdown_to_pdf(
                 elif name in {"em", "i"}:
                     chunks.append(f"<i>{inner}</i>")
                 elif name == "code":
-                    chunks.append(f"<font name='Courier'>{inner}</font>")
+                    chunks.append(f"<font name='{fonts['mono']}'>{inner}</font>")
                 elif name == "a":
                     href = escape(child.get("href", ""), quote=True)
                     chunks.append(f"<a href='{href}' color='#0678BE'>{inner}</a>")
@@ -316,7 +324,7 @@ def markdown_to_pdf(
             header_style = ParagraphStyle(
                 "DrupalTableHeader",
                 parent=styles["body"],
-                fontName="Helvetica-Bold",
+                fontName=fonts["bold"],
                 textColor=colors.white,
             )
             table_data = []
@@ -357,9 +365,9 @@ def markdown_to_pdf(
         soup = BeautifulSoup(html_body, "html.parser")
         story: List[Any] = [Paragraph(escape(doc_title), styles["title"]), Spacer(1, 8)]
 
-        for node in soup.contents:
+        def render_block(node) -> None:
             if isinstance(node, NavigableString):
-                continue
+                return
 
             name = node.name.lower()
             if name == "h1":
@@ -375,6 +383,10 @@ def markdown_to_pdf(
                 for index, li in enumerate(node.find_all("li", recursive=False), start=1):
                     prefix = bullet_char or f"{index}."
                     story.append(Paragraph(f"{prefix} {list_item_text(li)}", styles["bullet"]))
+            elif name == "div":
+                # codehilite (Pygments) wraps <pre> in <div class="codehilite">
+                for child in node.children:
+                    render_block(child)
             elif name == "pre":
                 code_node = node.find("code")
                 code_text = code_node.get_text("\n") if code_node else node.get_text("\n")
@@ -386,8 +398,11 @@ def markdown_to_pdf(
             elif name == "hr":
                 story.append(Spacer(1, 6))
 
+        for node in soup.contents:
+            render_block(node)
+
         def add_page_number(canvas, doc):
-            canvas.setFont("Helvetica", 9)
+            canvas.setFont(fonts["regular"], 9)
             canvas.setFillColor(colors.HexColor("#666666"))
             canvas.drawCentredString(A4[0] / 2, 1.2 * cm, f"Page {doc.page}")
 
@@ -432,6 +447,7 @@ def generate_summary_pdf(
     markdown_filename: str = "summary.md",
     pdf_filename: str = "summary.pdf",
     period_label: str = "Weekly",
+    font_config: Optional[Dict[str, Any]] = None,
 ) -> Tuple[Optional[Path], Optional[str]]:
     """Generate PDF from summary markdown in run directory."""
     markdown_path = run_dir / markdown_filename
@@ -443,7 +459,7 @@ def generate_summary_pdf(
         return None, message
 
     title = f"Drupal {period_label} Summary - {run_dir.name}"
-    ok, message = markdown_to_pdf(markdown_path, pdf_path, title=title)
+    ok, message = markdown_to_pdf(markdown_path, pdf_path, title=title, font_config=font_config)
     if ok:
         return pdf_path, None
     return None, message

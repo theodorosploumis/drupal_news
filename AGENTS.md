@@ -175,6 +175,15 @@ core:
     attachment_format: pdf  # pdf or html
   markdown:
     table_max_rows: 200
+  pdf:
+    font_dir: ""              # Extra directory to search for Unicode .ttf files
+    fonts:                    # Explicit TTF files per face (override auto-detect)
+      regular: ""             # Required when set; e.g. /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+      bold: ""
+      italic: ""
+      bold_italic: ""
+      mono: ""
+      mono_bold: ""
 
 # SMTP Configuration (supports environment variables)
 smtp:

@@ -120,6 +120,34 @@ runs/
     run.log          # Execution log
 ```
 
+## PDF Fonts
+
+`summary.pdf` is rendered with a Unicode TrueType font so Greek, Cyrillic and
+other non-Latin text is not replaced by boxes. A font family is auto-detected
+from the system (DejaVu Sans, Noto Sans, Liberation Sans, Roboto, FreeSans,
+Ubuntu, Open Sans, Arial, Segoe UI, Tahoma); the first one with Greek coverage
+wins.
+
+```bash
+# Install a font on Debian/Ubuntu
+sudo apt install fonts-dejavu-core
+
+# Point at another directory
+export DRUPAL_NEWS_PDF_FONT_DIR=/path/to/fonts
+```
+
+Or pin files in `config.yml` (`core.pdf.fonts`, `regular` is required):
+
+```yaml
+pdf:
+  fonts:
+    regular: /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+    bold: /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+```
+
+Without any Unicode font the PDF falls back to Helvetica (WinAnsi only) and a
+warning is printed.
+
 ## Tips
 
 1. **Fetch Once, Summarize Many**: Use `--fetch-only` in the morning, then try different AI models throughout the day
