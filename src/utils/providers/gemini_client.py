@@ -60,10 +60,7 @@ def generate_summary(
             }
         )
 
-        system_prompt = "You are a technical writer specializing in Drupal documentation."
-        full_prompt = f"{system_prompt}\n\n{prompt}"
-
-        response = model_obj.generate_content(full_prompt)
+        response = model_obj.generate_content(prompt)
 
         # Estimate tokens (Gemini doesn't always provide exact counts)
         tokens = kwargs.get("estimated_tokens", len(prompt.split()) * 1.3)

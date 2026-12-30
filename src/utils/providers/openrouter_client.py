@@ -50,7 +50,6 @@ def generate_summary(
             json={
                 "model": model,
                 "messages": [
-                    {"role": "system", "content": "You are a technical writer specializing in Drupal documentation."},
                     {"role": "user", "content": prompt}
                 ],
                 "temperature": temperature,

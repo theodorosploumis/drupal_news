@@ -48,12 +48,9 @@ def generate_summary(
         # You might need to use dashscope.base_http_api_url if available
 
     try:
-        system_prompt = "You are a technical writer specializing in Drupal documentation."
-
         response = Generation.call(
             model=model,
             messages=[
-                {"role": "system", "content": system_prompt},
                 {"role": "user", "content": prompt}
             ],
             temperature=temperature,

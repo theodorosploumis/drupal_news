@@ -34,14 +34,12 @@ def generate_summary(
         request_headers.update(headers)
 
     try:
-        system_prompt = "You are a technical writer specializing in Drupal documentation."
-
         response = httpx.post(
             f"{base_url}/api/generate",
             headers=request_headers if request_headers else None,
             json={
                 "model": model,
-                "prompt": f"{system_prompt}\n\n{prompt}",
+                "prompt": prompt,
                 "temperature": temperature,
                 "stream": False
             },
