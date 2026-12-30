@@ -1,0 +1,19 @@
+src/output_formatter.py
+  s_f315caf3cf39df::t_eecb0e28dcc56f 137-243,273,286,296,306,316,326,335,345,356,382,427,498
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6def23fcb850cbd2b7aab46ea8db3dfc5070dba2",
+  "prompts": {},
+  "sessions": {
+    "s_f315caf3cf39df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "705e12ac-3dcb-4e00-ab02-4ec5c0f28fb4",
+        "model": "unknown"
+      },
+      "human_author": "Theodoros Ploumis <me@theodorosploumis.com>"
+    }
+  }
+}
